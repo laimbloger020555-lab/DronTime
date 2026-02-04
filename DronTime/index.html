@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>DronTime — Донат</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+--bg:#2c2c2c;
+--bg2:#3a3a3a;
+--blue:#007bff;
+--text:#fff;
+--muted:#bdbdbd;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{background:var(--bg);color:var(--text)}
+
+header{
+background:#252525;
+border-bottom:1px solid #3d3d3d;
+padding:20px 40px;
+display:flex;justify-content:center;align-items:center}
+.logo{font-size:32px;font-weight:700;color:var(--blue);text-align:center;}
+
+.container{max-width:1200px;margin:auto;padding:40px 20px;text-align:center}
+.description{color:var(--muted);line-height:1.6;margin-bottom:30px;font-size:16px}
+
+.nickname-box{
+background:var(--bg2);
+border-radius:12px;
+padding:25px;
+display:flex;gap:15px;justify-content:center;margin-bottom:45px}
+.nickname-box input{
+flex:1;background:#2b2b2b;border:none;border-radius:6px;
+padding:14px;color:#fff;font-size:14px}
+.nickname-box button{
+background:var(--blue);border:none;border-radius:8px;
+padding:16px 32px;color:#fff;font-size:16px;cursor:pointer;
+transition:transform .2s, box-shadow .2s}
+.nickname-box button:hover{
+transform:scale(1.05);
+box-shadow:0 0 18px rgba(0,123,255,.6)
+}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px}
+.card{
+background:var(--bg2);
+border-radius:14px;
+padding:20px;
+text-align:center;
+box-shadow:0 10px 25px rgba(0,0,0,.35);
+transition:transform .25s, box-shadow .25s;
+position:relative;
+}
+.card:hover{
+transform:scale(1.06);
+box-shadow:0 15px 35px rgba(0,123,255,.25)
+}
+.icon{
+width:100%;
+height:140px;
+border-radius:16px;
+display:flex;
+align-items:center;
+justify-content:center;
+margin-bottom:15px;
+background:linear-gradient(145deg,#3f3f3f,#2a2a2a);
+overflow:hidden;
+}
+.icon img{
+max-width:120px;
+max-height:120px;
+object-fit:contain;
+border-radius:12px;
+}
+.card button{
+margin-top:12px;
+width:100%;
+padding:14px;
+background:var(--blue);
+color:#fff;
+border:none;
+border-radius:8px;
+cursor:pointer;
+font-size:16px;
+transition:transform .2s, box-shadow .2s;
+}
+.card button:hover{
+transform:scale(1.05);
+box-shadow:0 0 18px rgba(0,123,255,.6);
+}
+.modal{
+position:fixed;
+inset:0;
+display:none;
+align-items:center;
+justify-content:center;
+z-index:1000;
+background:rgba(0,0,0,.7);
+}
+.modal-content{
+background:#303030;
+border-radius:14px;
+padding:30px;
+width:90%;
+max-width:420px;
+animation:pop .3s ease;text-align:center;
+}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.pay-buttons{display:flex;gap:10px;margin:20px 0}
+.pay-buttons button{
+flex:1;padding:14px;border-radius:8px;border:none;cursor:pointer;font-size:16px;transition:transform .2s;background:var(--blue);color:#fff;}
+.pay-buttons button:hover{transform:scale(1.05);box-shadow:0 0 18px rgba(0,123,255,.6)}
+.copy-btn, .msg-admin-btn{
+margin-top:12px;padding:12px 18px;border:none;border-radius:8px;background:#007bff;color:#fff;cursor:pointer;font-size:15px;transition:transform .2s;display:block;width:100%;}
+.copy-btn:hover, .msg-admin-btn:hover{transform:scale(1.05);}
+.close{text-align:center;margin-top:20px;color:#aaa;cursor:pointer}
+footer{
+margin-top:60px;padding:30px 20px;background:#252525;border-top:1px solid #3d3d3d;text-align:center;
+}
+footer a{color:#007bff;font-weight:bold}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">DronTime</div>
+</header>
+<div class="container">
+<div class="description">
+DronTime — это анархический сервер, на котором ты должен сражаться, добывать ресурсы и участвовать в ивентах, чтобы стать лучше своих противников. Сражайтесь за топ-1 или ведите свой образ выживания в PVE.
+</div>
+<div class="nickname-box">
+<input id="nickname" placeholder="Введите никнейм">
+<button onclick="continueStep()" class="hover-btn">Продолжить</button>
+</div>
+<div class="grid" id="grid" style="display:none"></div>
+</div>
+<footer>
+<div style="color:#bdbdbd;font-size:14px;margin-bottom:8px">Наш Telegram-канал:</div>
+<div style="margin-bottom:12px">
+<a href="https://t.me/inktyrnik" target="_blank" style="font-size:16px">t.me/inktyrnik</a>
+</div>
+<div style="color:#9a9a9a;font-size:13px">По вопросам писать:</div>
+<div style="margin-top:6px;font-size:14px">
+<a href="https://t.me/ArmHar0103521" target="_blank">@ArmHar0103521</a> или 
+<a href="https://t.me/Freezeeeeeeeeeeeeee" target="_blank">@Freezeeeeeeeeeeeeee</a>
+</div>
+</footer>
+<div class="modal" id="modal">
+<div class="modal-content">
+<h2 id="mTitle"></h2>
+<p id="mPrice" style="color:#bbb"></p>
+<div class="pay-buttons">
+<button class="rub" onclick="showTG()">Оплатить рублями</button>
+<button class="stars" onclick="showTG()">Оплатить звездами</button>
+</div>
+<button class="copy-btn" onclick="copyAdminText()">Скопировать текст для админа</button>
+<button class="msg-admin-btn" onclick="openTG()">Написать админу</button>
+<div class="close" onclick="closeModal()">Закрыть</div>
+</div>
+</div>
+<script>
+const products=[
+['Барон','golden_helmet','TOP',30,25,'Золотая корона'],
+['Страж','diamond_sword','',50,40,'Алмазный меч'],
+['Герой','netherite_sword','HIT',70,60,'Меч героя'],
+['Аспид','dragon_head','',90,80,'Голова дракона'],
+['Сквид','ink_sac','',120,100,'Чернильный мешок'],
+['Глава','nether_star','',150,120,'Звезда Незера'],
+['Элитра','elytra','TOP',220,190,'Элитры'],
+['Титан','netherite_chestplate','',300,250,'Броня Титана'],
+['Принц','diamond','',400,350,'Алмаз'],
+['Князь','beacon','',500,450,'Маяк'],
+['Герцог','totem','',600,550,'Тотем'],
+['Донат кейс','chest','',50,25,'Сундук']
+];
+const grid=document.getElementById('grid');
+products.forEach(p=>{
+ grid.innerHTML+=`<div class="card">
+ <div class="icon"><img src="icons/${p[1]}.png" alt="${p[5]}"></div>
+ <div class="title">${p[0]}</div>
+ <div class="price">${p[3]} руб / ${p[4]} зв</div>
+ <button onclick="buy('${p[0]}',${p[3]},${p[4]})">Купить</button>
+ </div>`
+});
+function continueStep(){
+ const nick=document.getElementById('nickname').value.trim();
+ if(!nick){alert('Введите никнейм');return}
+ document.getElementById('grid').style.display='grid';
+}
+function buy(name,rub,stars){
+ if(!document.getElementById('nickname').value){alert('Введите никнейм');return}
+ document.getElementById('modal').style.display='flex'
+ document.getElementById('mTitle').innerText=name
+ document.getElementById('mPrice').innerText=`Цена: ${rub} руб или ${stars} зв`
+}
+function showTG(){
+ alert('После оплаты напишите администратору в Telegram: @ArmHar0103521');
+}
+function openTG(){
+ window.open('https://t.me/ArmHar0103521','_blank');
+}
+function closeModal(){document.getElementById('modal').style.display='none'}
+function copyAdminText(){
+ const nick=document.getElementById('nickname').value.trim();
+ const title=document.getElementById('mTitle').innerText;
+ const price=document.getElementById('mPrice').innerText;
+ const text=`Ник: ${nick}\nДонат: ${title}\n${price}`;
+ navigator.clipboard.writeText(text);
+ alert('Текст скопирован! Отправьте администратору в Telegram @ArmHar0103521');
+}
+</script>
+</body>
+</html>
